@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чин Сэтгэлийн Захидал — Уучлаарай</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Cyrillic-friendly Elegant Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #140b18;
+      --bg-plum: #2a142d;
+      --bg-rose: #4b1d35;
+      --gold-light: #f6e2b3;
+      --gold-mid: #d4af37;
+      --gold-dark: #9c7822;
+      --paper-cream: #fcf7ee;
+      --paper-warm: #f3e6d3;
+      --wax-red: #8e1e2d;
+      --wax-highlight: #c93b4e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at 50% 35%, #3d1832 0%, #210e24 55%, #0f0713 100%);
+      color: #fdf6ec;
+      transition: background 1.8s ease;
+    }
+
+    body.forgiven-state {
+      background: radial-gradient(circle at 50% 30%, #632744 0%, #38152e 50%, #1b0b1a 100%);
+    }
+
+    .font-serif-elegant {
+      font-family: 'Cormorant Infant', serif;
+    }
+
+    .font-letter {
+      font-family: 'Lora', serif;
+    }
+
+    /* Ambient Glowing Orbs behind Envelope */
+    .aurora-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+      animation: floatGlow 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, -30px) scale(1.12); }
+    }
+
+    /* Canvas for Falling Rose Petals & Fireflies */
+    #petal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 3D Envelope Stage */
+    .stage-container {
+      perspective: 1400px;
+      z-index: 10;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(92vw, 440px);
+      height: min(62vw, 295px);
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      transform-style: preserve-3d;
+    }
+
+    .envelope-wrapper:not(.opened):hover {
+      transform: translateY(-8px) rotateX(4deg);
+    }
+
+    /* Subtle floating animation when closed */
+    .envelope-wrapper:not(.opened) {
+      animation: gentleHover 4.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleHover {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* Envelope Back Body */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #ead7bd 0%, #d8be9a 100%);
+      border-radius: 14px;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.65),
+        0 0 45px rgba(226, 175, 114, 0.18),
+        inset 0 0 24px rgba(133, 96, 52, 0.25);
+      border: 1px solid rgba(246, 226, 179, 0.45);
+      overflow: hidden;
+    }
+
+    /* Gold filigree watermark pattern inside envelope */
+    .envelope-lining {
+      position: absolute;
+      inset: 6px;
+      border-radius: 10px;
+      background-color: #2f1426;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.22) 1px, transparent 1px),
+        radial-gradient(circle at 25% 25%, rgba(244, 180, 195, 0.16) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      box-shadow: inset 0 6px 18px rgba(0,0,0,0.6);
+    }
+
+    /* Envelope Left, Right & Bottom Flaps */
+    .envelope-front-flaps {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .flap-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 52%;
+      height: 100%;
+      background: linear-gradient(115deg, #f5e8d4 0%, #e4cfb0 100%);
+      clip-path: polygon(0 0, 100% 52%, 0 100%);
+      filter: drop-shadow(3px 0 6px rgba(66, 42, 18, 0.16));
+    }
+
+    .flap-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 52%;
+      height: 100%;
+      background: linear-gradient(245deg, #f2e3cc 0%, #dec6a4 100%);
+      clip-path: polygon(100% 0, 0 52%, 100% 100%);
+      filter: drop-shadow(-3px 0 6px rgba(66, 42, 18, 0.16));
+    }
+
+    .flap-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: linear-gradient(0deg, #f8eee0 0%, #ead6b9 88%, #dfc5a1 100%);
+      clip-path: polygon(0 100%, 50% 12%, 100% 100%);
+      filter: drop-shadow(0 -4px 8px rgba(66, 42, 18, 0.18));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    /* Gold Trim Line on Bottom Flap */
+    .flap-bottom::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+      clip-path: polygon(0 100%, 50% 12%, 100% 100%, 98% 100%, 50% 15%, 2% 100%);
+    }
+
+    /* Top Flap (Animated 3D Opening) */
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: linear-gradient(180deg, #faf1e4 0%, #e7d1b2 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 94%);
+      transform-origin: top center;
+      transition: transform 1.05s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s linear 0.45s;
+      z-index: 6;
+      filter: drop-shadow(0 8px 14px rgba(45, 24, 12, 0.32));
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+
+    .envelope-wrapper.opened .flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Realistic Wax Seal */
+    .wax-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 68px;
+      height: 68px;
+      transform: translate(-50%, -44%);
+      z-index: 8;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #c9394d 0%, #8e1928 58%, #5b0d17 100%);
+      box-shadow:
+        0 8px 20px rgba(35, 6, 12, 0.55),
+        inset 0 2px 5px rgba(255, 190, 200, 0.45),
+        inset 0 -4px 8px rgba(40, 4, 10, 0.65),
+        0 0 0 4px rgba(142, 25, 40, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: sealPulse 2.8s infinite ease-in-out;
+    }
+
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(246, 211, 152, 0.55);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    @keyframes sealPulse {
+      0%, 100% {
+        box-shadow:
+          0 8px 20px rgba(35, 6, 12, 0.55),
+          inset 0 2px 5px rgba(255, 190, 200, 0.45),
+          0 0 0 4px rgba(142, 25, 40, 0.35),
+          0 0 18px rgba(235, 110, 130, 0.35);
+      }
+      50% {
+        box-shadow:
+          0 10px 24px rgba(35, 6, 12, 0.65),
+          inset 0 2px 5px rgba(255, 190, 200, 0.55),
+          0 0 0 6px rgba(180, 45, 65, 0.25),
+          0 0 32px rgba(245, 155, 170, 0.65);
+      }
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -85%) scale(1.35) rotate(18deg);
+      pointer-events: none;
+    }
+
+    /* Decorative Corner Flowers Attached to Envelope */
+    .env-flower-cluster {
+      position: absolute;
+      z-index: 7;
+      pointer-events: none;
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper.opened .env-flower-left {
+      transform: translate(-18px, 12px) rotate(-10deg) scale(1.06);
+    }
+
+    .envelope-wrapper.opened .env-flower-right {
+      transform: translate(18px, -12px) rotate(10deg) scale(1.06);
+    }
+
+    /* Full Expanded Letter Card Overlay */
+    .letter-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(13, 6, 16, 0.52);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.75s ease;
+      overflow-y: auto;
+    }
+
+    .letter-modal-backdrop.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      margin: auto;
+      background: linear-gradient(165deg, #fffdf9 0%, #fcf4e7 55%, #f6e7d2 100%);
+      color: #2f1c24;
+      border-radius: 22px;
+      padding: 2.25rem 1.75rem 2rem;
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.72),
+        0 0 50px rgba(244, 187, 154, 0.25),
+        inset 0 0 0 1px rgba(212, 175, 55, 0.45);
+      transform: translateY(45px) scale(0.92);
+      opacity: 0;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+    }
+
+    @media (min-width: 640px) {
+      .letter-card {
+        padding: 3rem 3rem 2.5rem;
+      }
+    }
+
+    .letter-modal-backdrop.visible .letter-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Delicate Inner Gold Frame on Letter */
+    .letter-inner-border {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(196, 154, 69, 0.38);
+      border-radius: 15px;
+      pointer-events: none;
+    }
+
+    /* Blooming Floral Wreath around the Letter Card */
+    .card-bloom {
+      position: absolute;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transform: scale(0.4) rotate(-18deg);
+      transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s, opacity 0.9s ease 0.2s;
+    }
+
+    .letter-modal-backdrop.visible .card-bloom {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .card-bloom-top-left {
+      top: -28px;
+      left: -24px;
+      width: 145px;
+      height: 145px;
+    }
+
+    .card-bloom-bottom-right {
+      bottom: -26px;
+      right: -22px;
+      width: 155px;
+      height: 155px;
+    }
+
+    /* Buttons */
+    .btn-forgive {
+      background: linear-gradient(135deg, #c83e57 0%, #991f38 100%);
+      color: #fff9f5;
+      box-shadow: 0 10px 25px rgba(173, 38, 65, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-forgive:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(200, 52, 80, 0.58), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-forgive:active {
+      transform: scale(0.98);
+    }
+
+    .btn-think {
+      background: rgba(154, 114, 86, 0.12);
+      color: #6c484f;
+      border: 1px solid rgba(154, 114, 86, 0.32);
+      transition: all 0.3s ease;
+    }
+
+    .btn-think:hover {
+      background: rgba(154, 114, 86, 0.2);
+    }
+
+    /* Shimmer Text Effect */
+    .gold-shimmer {
+      background: linear-gradient(90deg, #f3d59b 0%, #fff4d8 45%, #d6a856 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen relative select-none">
+
+  <!-- Ambient Background Glow Orbs -->
+  <div class="aurora-glow w-80 h-80 bg-rose-700/40 top-10 -left-16"></div>
+  <div class="aurora-glow w-96 h-96 bg-amber-600/20 bottom-10 -right-16" style="animation-delay: -5s;"></div>
+  <div class="aurora-glow w-72 h-72 bg-fuchsia-800/30 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="animation-delay: -2s;"></div>
+
+  <!-- Interactive Particle Canvas (Rose Petals, Sakura & Golden Bokeh Fireflies) -->
+  <canvas id="petal-canvas"></canvas>
+
+  <!-- Top Controls Bar -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-4 sm:pt-6 flex items-center justify-between z-20">
+    <!-- Ambient Melody Toggle -->
+    <button
+      id="music-toggle-btn"
+      type="button"
+      class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-amber-200/25 backdrop-blur-md text-amber-100/90 text-xs sm:text-sm transition shadow-lg"
+      title="Намуун аялгуу асаах / унтраах"
+    >
+      <span id="music-icon" class="text-base">🎵</span>
+      <span id="music-label">Аялгуу асаах</span>
+    </button>
+
+    <!-- Customize Message Button -->
+    <button
+      id="edit-open-btn"
+      type="button"
+      class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-amber-200/25 backdrop-blur-md text-amber-100/90 text-xs sm:text-sm transition shadow-lg"
+      title="Захидлын үгийг өөрийнхөөрөө өөрчлөх"
+    >
+      <span>✍️</span>
+      <span>Үг засах</span>
+    </button>
+  </header>
+
+  <!-- Main Centerpiece: Poetic Header + 3D Floral Envelope -->
+  <main class="flex-1 flex flex-col items-center justify-center w-full px-4 py-6 z-10">
+    <!-- Poetic Title Above Envelope -->
+    <div id="intro-heading" class="text-center mb-8 sm:mb-10 transition-all duration-700">
+      <p class="text-xs sm:text-sm uppercase tracking-[0.28em] text-amber-200/75 mb-2">
+        Зөвхөн чамд зориулав
+      </p>
+      <h1 class="font-serif-elegant text-3xl sm:text-5xl font-semibold gold-shimmer drop-shadow-sm">
+        Сэтгэлийн Гүнээс Илгээх Захидал
+      </h1>
+    </div>
+
+    <!-- 3D Interactive Envelope -->
+    <div class="stage-container my-2">
+      <div id="envelope" class="envelope-wrapper" role="button" tabindex="0" aria-label="Дугтуйг нээх">
+        <!-- Back & Ornamental Lining -->
+        <div class="envelope-back">
+          <div class="envelope-lining"></div>
+        </div>
+
+        <!-- Mini Preview Letter Peeking Inside -->
+        <div class="absolute inset-x-5 top-4 bottom-4 bg-[#fffcf7] rounded-xl shadow-inner z-2 flex flex-col items-center justify-start pt-5 px-4 border border-amber-200/60">
+          <div class="w-10 h-0.5 bg-amber-400/50 rounded-full mb-2"></div>
+          <p class="font-serif-elegant italic text-rose-900/70 text-sm">Хайрт чамдаа...</p>
+        </div>
+
+        <!-- Front Overlapping Paper Flaps -->
+        <div class="envelope-front-flaps">
+          <div class="flap-left"></div>
+          <div class="flap-right"></div>
+          <div class="flap-bottom"></div>
+        </div>
+
+        <!-- Top Animated Flap -->
+        <div class="flap-top"></div>
+
+        <!-- Wax Seal Emblem -->
+        <div class="wax-seal" id="wax-seal">
+          <!-- Delicate Rose & Heart SVG inside Wax Seal -->
+          <svg class="w-8 h-8 text-amber-200/90 drop-shadow" viewBox="0 0 36 36" fill="none">
+            <path
+              d="M18 30.5C18 30.5 6.5 22.8 6.5 13.8C6.5 10.1 9.4 7.2 13 7.2C15.2 7.2 17.1 8.3 18 10C18.9 8.3 20.8 7.2 23 7.2C26.6 7.2 29.5 10.1 29.5 13.8C29.5 22.8 18 30.5 18 30.5Z"
+              stroke="currentColor"
+              stroke-width="1.8"
+              fill="rgba(253, 230, 185, 0.16)"
+            />
+            <path d="M18 12.5V22.5M14.5 16.5C16.5 18.2 19.5 18.2 21.5 16.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- Artistic Botanical Floral Bouquet Attached to Bottom-Left of Envelope -->
+        <svg class="env-flower-cluster env-flower-left -bottom-7 -left-7 w-32 h-32 sm:w-36 sm:h-36 drop-shadow-xl" viewBox="0 0 160 160" fill="none">
+          <!-- Eucalyptus & Sage Leaves -->
+          <path d="M35 125 C22 102, 24 76, 44 62 C52 84, 48 108, 35 125 Z" fill="#4f7363" />
+          <path d="M52 132 C68 112, 92 108, 112 122 C92 134, 70 138, 52 132 Z" fill="#3f5e50" />
+          <path d="M26 110 C12 96, 10 78, 22 65 C30 78, 32 95, 26 110 Z" fill="#6a917e" />
+          <!-- Soft Pink Peony Bloom -->
+          <circle cx="52" cy="108" r="26" fill="#e88d9c" />
+          <circle cx="52" cy="108" r="20" fill="#f4aeb9" />
+          <path d="M38 104 C44 92, 60 92, 66 104 C62 116, 42 116, 38 104 Z" fill="#fad2d8" />
+          <circle cx="52" cy="106" r="6" fill="#e6b85c" />
+          <!-- Cream Rose Bud -->
+          <circle cx="82" cy="122" r="16" fill="#f7e3cf" />
+          <path d="M74 120 C78 112, 88 112, 90 120 C88 127, 76 127, 74 120 Z" fill="#eab7be" />
+          <!-- Baby's Breath Sparkle Dots -->
+          <circle cx="32" cy="76" r="3" fill="#fff9f2" />
+          <circle cx="72" cy="88" r="2.8" fill="#fff9f2" />
+          <circle cx="96" cy="106" r="3.2" fill="#fff9f2" />
+        </svg>
+
+        <!-- Delicate Blossom Sprig Top-Right of Envelope -->
+        <svg class="env-flower-cluster env-flower-right -top-6 -right-6 w-24 h-24 sm:w-28 sm:h-28 drop-shadow-lg" viewBox="0 0 120 120" fill="none">
+          <path d="M88 32 C74 22, 56 26, 48 40 C64 44, 78 42, 88 32 Z" fill="#527564" />
+          <path d="M84 44 C96 56, 98 72, 88 84 C78 72, 76 56, 84 44 Z" fill="#3f5e50" />
+          <circle cx="76" cy="44" r="16" fill="#f2a4b2" />
+          <circle cx="76" cy="44" r="10" fill="#fbd7dd" />
+          <circle cx="76" cy="44" r="3.8" fill="#e4b354" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Interactive Prompt Below Envelope -->
+    <div id="prompt-hint" class="mt-9 text-center transition-opacity duration-500">
+      <button
+        id="open-btn-trigger"
+        type="button"
+        class="group inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-amber-200/30 backdrop-blur-md text-amber-100 text-sm sm:text-base shadow-lg transition"
+      >
+        <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+        <span>Лацыг дарж дугтуйг нээнэ үү...</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Opened Letter Modal Card with Blooming Floral Frame -->
+  <div id="letter-backdrop" class="letter-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="letter-card" id="letter-card">
+      <!-- Inner Fine Gold Border -->
+      <div class="letter-inner-border"></div>
+
+      <!-- Top-Left Blooming Watercolor-Style SVG Bouquet -->
+      <svg class="card-bloom card-bloom-top-left" viewBox="0 0 180 180" fill="none">
+        <path d="M40 130 C18 100, 22 58, 52 38 C64 70, 58 104, 40 130 Z" fill="#4f7563" />
+        <path d="M55 48 C82 24, 118 22, 142 42 C116 58, 84 62, 55 48 Z" fill="#638c78" />
+        <path d="M32 95 C14 78, 12 52, 28 36 C38 52, 40 76, 32 95 Z" fill="#3b594b" />
+        <!-- Main Rose -->
+        <circle cx="66" cy="66" r="32" fill="#e37c8f" />
+        <circle cx="66" cy="66" r="24" fill="#f3a6b4" />
+        <path d="M50 62 C56 46, 76 46, 82 62 C78 78, 54 78, 50 62 Z" fill="#fbd3da" />
+        <circle cx="66" cy="64" r="7" fill="#e5b452" />
+        <!-- Secondary Cream Blossom -->
+        <circle cx="106" cy="48" r="20" fill="#f9e6d2" />
+        <circle cx="106" cy="48" r="12" fill="#f4bcc5" />
+        <circle cx="106" cy="48" r="4" fill="#dfa944" />
+        <!-- Baby's breath -->
+        <circle cx="42" cy="108" r="3.5" fill="#fffaf3" />
+        <circle cx="128" cy="62" r="3" fill="#fffaf3" />
+        <circle cx="88" cy="92" r="3" fill="#fffaf3" />
+      </svg>
+
+      <!-- Bottom-Right Blooming Watercolor-Style SVG Bouquet -->
+      <svg class="card-bloom card-bloom-bottom-right" viewBox="0 0 180 180" fill="none">
+        <path d="M140 50 C162 80, 158 122, 128 142 C116 110, 122 76, 140 50 Z" fill="#4f7563" />
+        <path d="M125 132 C98 156, 62 158, 38 138 C64 122, 96 118, 125 132 Z" fill="#638c78" />
+        <!-- Main Peony -->
+        <circle cx="114" cy="114" r="33" fill="#df7488" />
+        <circle cx="114" cy="114" r="24" fill="#f2a2b1" />
+        <path d="M98 110 C104 94, 124 94, 130 110 C126 126, 102 126, 98 110 Z" fill="#fcd6dd" />
+        <circle cx="114" cy="112" r="7" fill="#e5b452" />
+        <!-- Companion Rose -->
+        <circle cx="74" cy="130" r="19" fill="#f8e3ce" />
+        <circle cx="74" cy="130" r="11" fill="#f0b1bc" />
+        <circle cx="74" cy="130" r="3.5" fill="#dfa944" />
+      </svg>
+
+      <!-- Close / Fold Back Envelope Button -->
+      <button
+        id="close-letter-btn"
+        type="button"
+        class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-amber-900/10 hover:bg-amber-900/20 text-rose-950/70 flex items-center justify-center transition"
+        title="Дугтуйг буцааж хаах"
+      >
+        ✕
+      </button>
+
+      <!-- Letter Content -->
+      <div class="relative z-10 text-center">
+        <!-- Decorative Floral Divider Top -->
+        <div class="flex items-center justify-center gap-3 mb-3 text-amber-700/75">
+          <span class="h-px w-12 bg-gradient-to-r from-transparent to-amber-700/50"></span>
+          <span class="text-lg">🌸</span>
+          <span class="h-px w-12 bg-gradient-to-l from-transparent to-amber-700/50"></span>
+        </div>
+
+        <!-- Recipient Salutation -->
+        <h2 id="display-recipient" class="font-serif-elegant italic text-2xl sm:text-3xl font-bold text-rose-950 mb-4">
+          Хайрт чамдаа...
+        </h2>
+
+        <!-- Poetic Heartfelt Body -->
+        <div id="display-message" class="font-letter text-sm sm:text-base leading-relaxed sm:leading-loose text-[#3e252e] space-y-3.5 text-left sm:text-center px-1 sm:px-3">
+          <p>
+            Санаандгүй хэлсэн үг, болгоомжгүй үйлдлээрээ чамайг гомдоосондоо чин сэтгэлээсээ уучлалт гуйж байна. Чиний гунигласан харцыг харах надад юу юунаас ч илүү хэцүү байдаг.
+          </p>
+          <p>
+            Борооны дараа тэнгэр цэлмэж солонго татдаг шиг, бидний сэтгэл ч бас эргээд дулаахан, гэрэлтэй болно гэдэгт итгэж байна. Чиний инээмсэглэл миний амьдралын хамгийн үнэ цэнэтэй гэрэл юм шүү.
+          </p>
+          <p class="font-semibold text-rose-900 italic">
+            Намайг уучлаарай... ❤️
+          </p>
+        </div>
+
+        <!-- Sender Signature -->
+        <div class="mt-6 pt-3 border-t border-amber-800/15 flex flex-col items-end pr-2">
+          <span class="text-xs uppercase tracking-widest text-amber-900/60">Чин сэтгэлээсээ,</span>
+          <span id="display-sender" class="font-serif-elegant italic text-xl sm:text-2xl font-semibold text-rose-950 mt-0.5">
+            Чамайг үргэлж хайрлах хүнээс нь
+          </span>
+        </div>
+
+        <!-- Interactive Forgiveness Action Zone -->
+        <div id="action-zone" class="mt-7 pt-2">
+          <div id="choice-buttons" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <button
+              id="forgive-btn"
+              type="button"
+              class="btn-forgive px-7 py-3 rounded-full font-medium text-sm sm:text-base flex items-center gap-2 cursor-pointer"
+            >
+              <span>Уучлав</span>
+              <span>❤️</span>
+            </button>
+
+            <button
+              id="think-btn"
+              type="button"
+              class="btn-think px-5 py-3 rounded-full font-medium text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"
+            >
+              <span id="think-btn-text">Бодож үзье 🌸</span>
+            </button>
+          </div>
+
+          <!-- Sweet Plea Feedback when "Let me think" is tapped -->
+          <p id="plea-note" class="hidden mt-3 text-xs sm:text-sm italic text-rose-800 font-medium animate-pulse"></p>
+
+          <!-- Warm Celebration Message after Forgiveness -->
+          <div id="forgiven-celebration" class="hidden mt-2 p-4 rounded-2xl bg-gradient-to-r from-rose-100/90 via-amber-50/95 to-rose-100/90 border border-rose-300/60 shadow-inner">
+            <div class="text-2xl mb-1">💐✨💖</div>
+            <h3 class="font-serif-elegant text-xl sm:text-2xl font-bold text-rose-900">
+              Баярлалаа, чамдаа хязгааргүй их баярлалаа!
+            </h3>
+            <p class="text-xs sm:text-sm text-rose-800/90 mt-1">
+              Дахиж хэзээ ч чамайг гомдоохгүй ээ. Чи минь миний хамгийн нандин эрдэнэ.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize / Personalize Modal -->
+  <div id="editor-backdrop" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#241126] border border-amber-200/30 p-6 text-amber-50 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-elegant text-2xl font-semibold text-amber-200">Захидлын үгийг өөрчлөх</h3>
+        <button id="editor-close-btn" type="button" class="text-amber-200/70 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block text-amber-200/80 mb-1 text-xs">Хэнд зориулах вэ? (Мэндчилгээний эхлэл)</label>
+          <input
+            id="input-recipient"
+            type="text"
+            class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-amber-200/25 text-white focus:outline-none focus:border-amber-300"
+            value="Хайрт чамдаа..."
+          />
+        </div>
+
+        <div>
+          <label class="block text-amber-200/80 mb-1 text-xs">Сэтгэлийн үгс</label>
+          <textarea
+            id="input-message"
+            rows="5"
+            class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-amber-200/25 text-white focus:outline-none focus:border-amber-300 leading-relaxed"
+          >Санаандгүй хэлсэн үг, болгоомжгүй үйлдлээрээ чамайг гомдоосондоо чин сэтгэлээсээ уучлалт гуйж байна. Чиний гунигласан харцыг харах надад юу юунаас ч илүү хэцүү байдаг.
+
+Борооны дараа тэнгэр цэлмэж солонго татдаг шиг, бидний сэтгэл ч бас эргээд дулаахан, гэрэлтэй болно гэдэгт итгэж байна. Чиний инээмсэглэл миний амьдралын хамгийн үнэ цэнэтэй гэрэл юм шүү.
+
+Намайг уучлаарай... ❤️</textarea>
+        </div>
+
+        <div>
+          <label class="block text-amber-200/80 mb-1 text-xs">Хэнээс илгээж байгаа вэ? (Гарын үсэг)</label>
+          <input
+            id="input-sender"
+            type="text"
+            class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-amber-200/25 text-white focus:outline-none focus:border-amber-300"
+            value="Чамайг үргэлж хайрлах хүнээс нь"
+          />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button
+            id="editor-cancel-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-amber-100 text-xs sm:text-sm"
+          >
+            Болих
+          </button>
+          <button
+            id="editor-save-btn"
+            type="button"
+            class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-medium text-xs sm:text-sm shadow-lg"
+          >
+            Хадгалах ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Footer Note -->
+  <footer class="w-full text-center pb-4 px-4 z-10 text-[11px] sm:text-xs text-amber-100/45 tracking-wide">
+    Чин сэтгэлийн үг бүр зүрхэнд хүрдэг ✨
+  </footer>
+
+  <script>
+    /*************************************************************************
+     * 1. ARTISTIC PARTICLE SYSTEM (Falling Rose Petals, Blossoms & Fireflies)
+     *************************************************************************/
+    const canvas = document.getElementById('petal-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const PETAL_COLORS = [
+      'rgba(248, 173, 189, 0.78)',
+      'rgba(235, 123, 146, 0.72)',
+      'rgba(253, 218, 224, 0.82)',
+      'rgba(218, 86, 115, 0.68)',
+      'rgba(250, 232, 205, 0.75)'
+    ];
+
+    class Particle {
+      constructor(isBurst = false, originX = null, originY = null) {
+        this.isBurst = isBurst;
+        this.reset(originX, originY);
+      }
+
+      reset(originX = null, originY = null) {
+        if (this.isBurst && originX !== null && originY !== null) {
+          this.type = Math.random() > 0.35 ? 'petal' : 'heart';
+          this.x = originX;
+          this.y = originY;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 6.5;
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed - 2;
+          this.gravity = 0.08;
+          this.alpha = 1;
+          this.decay = 0.012 + Math.random() * 0.01;
+          this.size = 7 + Math.random() * 8;
+        } else {
+          this.type = Math.random() > 0.38 ? 'petal' : 'firefly';
+          this.x = Math.random() * width;
+          this.y = Math.random() * height - height;
+          if (originX === 'init') {
+            this.y = Math.random() * height;
+          }
+          this.vx = (Math.random() - 0.5) * 0.8;
+          this.vy = this.type === 'petal' ? 0.65 + Math.random() * 1.15 : -0.25 - Math.random() * 0.45;
+          this.size = this.type === 'petal' ? 6 + Math.random() * 8 : 1.8 + Math.random() * 2.6;
+          this.swayAmp = 0.5 + Math.random() * 1.2;
+          this.swayFreq = 0.01 + Math.random() * 0.02;
+          this.phase = Math.random() * Math.PI * 2;
+          this.alpha = this.type === 'petal' ? 0.65 + Math.random() * 0.3 : 0.3 + Math.random() * 0.7;
+        }
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.04;
+        this.color = PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)];
+      }
+
+      update() {
+        if (this.isBurst) {
+          this.vy += this.gravity;
+          this.x += this.vx;
+          this.y += this.vy;
+          this.rotation += this.rotSpeed * 2;
+          this.alpha -= this.decay;
+          return this.alpha > 0;
+        }
+
+        this.phase += this.swayFreq;
+        this.x += this.vx + Math.sin(this.phase) * this.swayAmp;
+        this.y += this.vy;
+        this.rotation += this.rotSpeed;
+
+        if (this.type === 'firefly') {
+          this.alpha = 0.35 + Math.abs(Math.sin(this.phase * 1.5)) * 0.65;
+          if (this.y < -20) {
+            this.y = height + 20;
+            this.x = Math.random() * width;
+          }
+        } else {
+          if (this.y > height + 25) {
+            this.reset();
+            this.y = -20;
+          }
+        }
+        return true;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.globalAlpha = Math.max(0, this.alpha);
+
+        if (this.type === 'firefly') {
+          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size * 3.5);
+          grad.addColorStop(0, 'rgba(255, 236, 179, 1)');
+          grad.addColorStop(0.4, 'rgba(246, 194, 112, 0.45)');
+          grad.addColorStop(1, 'rgba(246, 194, 112, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size * 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (this.type === 'heart') {
+          ctx.fillStyle = '#ff6b8b';
+          const s = this.size * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(0, s * 0.4);
+          ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.2, 0, -s * 0.5);
+          ctx.bezierCurveTo(s * 0.5, -s * 1.2, s, -s * 0.4, 0, s * 0.4);
+          ctx.fill();
+        } else {
+          // Organic Rose / Sakura Petal Shape
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.moveTo(0, -this.size);
+          ctx.bezierCurveTo(this.size * 0.95, -this.size * 0.5, this.size * 0.85, this.size * 0.8, 0, this.size);
+          ctx.bezierCurveTo(-this.size * 0.85, this.size * 0.8, -this.size * 0.95, -this.size * 0.5, 0, -this.size);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    const ambientParticles = Array.from({ length: 58 }, () => new Particle(false, 'init'));
+    let burstParticles = [];
+
+    function spawnPetalBurst(x, y, count = 48) {
+      for (let i = 0; i < count; i++) {
+        burstParticles.push(new Particle(true, x, y));
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+      ambientParticles.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      burstParticles = burstParticles.filter((p) => {
+        const alive = p.update();
+        if (alive) p.draw();
+        return alive;
+      });
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    /*************************************************************************
+     * 2. GENTLE SYNTHESIZED MUSIC BOX MELODY (Web Audio API - No External URLs)
+     *************************************************************************/
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let melodyTimer = null;
+
+    // Tender romantic pentatonic / arpeggio notes in Hz (F Major / D Minor warmth)
+    const MELODY_NOTES = [
+      349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00,
+      293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23,
+      261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63,
+      349.23, 440.00, 523.25, 698.46, 659.25, 523.25, 440.00
+    ];
+    let noteIndex = 0;
+
+    function playSoftMusicBoxNote(freq) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const harmonic = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      harmonic.type = 'triangle';
+      harmonic.frequency.setValueAtTime(freq * 2, now);
+
+      const harmonicGain = audioCtx.createGain();
+      harmonicGain.gain.setValueAtTime(0.015, now);
+      harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.065, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+      osc.connect(gain);
+      harmonic.connect(harmonicGain);
+      harmonicGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      harmonic.start(now);
+      osc.stop(now + 2.5);
+      harmonic.stop(now + 2.5);
+    }
+
+    function startAmbientMelody() {
+      if (isPlayingMusic) return;
+      isPlayingMusic = true;
+      document.getElementById('music-icon').textContent = '🎶';
+      document.getElementById('music-label').textContent = 'Аялгуу тоглож байна';
+
+      const step = () => {
+        if (!isPlayingMusic) return;
+        playSoftMusicBoxNote(MELODY_NOTES[noteIndex]);
+        noteIndex = (noteIndex + 1) % MELODY_NOTES.length;
+        melodyTimer = setTimeout(step, 720);
+      };
+      step();
+    }
+
+    function stopAmbientMelody() {
+      isPlayingMusic = false;
+      clearTimeout(melodyTimer);
+      document.getElementById('music-icon').textContent = '🎵';
+      document.getElementById('music-label').textContent = 'Аялгуу асаах';
+    }
+
+    document.getElementById('music-toggle-btn').addEventListener('click', () => {
+      if (isPlayingMusic) {
+        stopAmbientMelody();
+      } else {
+        startAmbientMelody();
+      }
+    });
+
+    /*************************************************************************
+     * 3. ENVELOPE OPENING, LETTER INTERACTION & FORGIVENESS FINALE
+     *************************************************************************/
+    const envelopeEl = document.getElementById('envelope');
+    const openBtnTrigger = document.getElementById('open-btn-trigger');
+    const letterBackdrop = document.getElementById('letter-backdrop');
+    const closeLetterBtn = document.getElementById('close-letter-btn');
+    const promptHint = document.getElementById('prompt-hint');
+
+    let isEnvelopeOpened = false;
+
+    function openEnvelopeAndLetter() {
+      if (isEnvelopeOpened) {
+        letterBackdrop.classList.add('visible');
+        return;
+      }
+      isEnvelopeOpened = true;
+      envelopeEl.classList.add('opened');
+      promptHint.style.opacity = '0';
+
+      // Gently start music on user interaction if not already started
+      if (!isPlayingMusic) {
+        startAmbientMelody();
+      }
+
+      // Burst of petals at the seal location
+      const rect = envelopeEl.getBoundingClientRect();
+      spawnPetalBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
+
+      // Reveal full letter card smoothly after flap opens
+      setTimeout(() => {
+        letterBackdrop.classList.add('visible');
+      }, 680);
+    }
+
+    function closeLetterToEnvelope() {
+      letterBackdrop.classList.remove('visible');
+      setTimeout(() => {
+        envelopeEl.classList.remove('opened');
+        isEnvelopeOpened = false;
+        promptHint.style.opacity = '1';
+      }, 450);
+    }
+
+    envelopeEl.addEventListener('click', openEnvelopeAndLetter);
+    openBtnTrigger.addEventListener('click', openEnvelopeAndLetter);
+    closeLetterBtn.addEventListener('click', closeLetterToEnvelope);
+
+    // Forgiveness & Sweet Pleading Logic
+    const forgiveBtn = document.getElementById('forgive-btn');
+    const thinkBtn = document.getElementById('think-btn');
+    const thinkBtnText = document.getElementById('think-btn-text');
+    const pleaNote = document.getElementById('plea-note');
+    const choiceButtons = document.getElementById('choice-buttons');
+    const forgivenCelebration = document.getElementById('forgiven-celebration');
+
+    const PLEA_MESSAGES = [
+      'Дахиад нэг удаа бодоод үзээч, гуйя... 🥺🌸',
+      'Чиний инээмсэглэлийг дахин хармаар байна шүү дээ... 💐',
+      'Зүрх минь чиний уучлалыг тэсэн ядан хүлээж байна... ❤️'
+    ];
+    let pleaCount = 0;
+
+    thinkBtn.addEventListener('click', () => {
+      pleaNote.classList.remove('hidden');
+      pleaNote.textContent = PLEA_MESSAGES[pleaCount % PLEA_MESSAGES.length];
+      pleaCount++;
+
+      // Gently grow the Forgive button to draw attention with warmth
+      const scale = Math.min(1.22, 1 + pleaCount * 0.07);
+      forgiveBtn.style.transform = `scale(${scale})`;
+
+      if (pleaCount >= 3) {
+        thinkBtnText.textContent = 'За яахав, уучиллаа 💕';
+        thinkBtn.onclick = triggerForgivenessCelebration;
+      }
+    });
+
+    function triggerForgivenessCelebration() {
+      document.body.classList.add('forgiven-state');
+      choiceButtons.classList.add('hidden');
+      pleaNote.classList.add('hidden');
+      forgivenCelebration.classList.remove('hidden');
+
+      // Grand celebratory burst of petals and hearts
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      spawnPetalBurst(cx, cy, 85);
+      setTimeout(() => spawnPetalBurst(cx - 120, cy - 60, 45), 350);
+      setTimeout(() => spawnPetalBurst(cx + 120, cy - 60, 45), 650);
+    }
+
+    forgiveBtn.addEventListener('click', triggerForgivenessCelebration);
+
+    /*************************************************************************
+     * 4. CUSTOMIZE / EDIT MESSAGE MODAL
+     *************************************************************************/
+    const editorBackdrop = document.getElementById('editor-backdrop');
+    const editOpenBtn = document.getElementById('edit-open-btn');
+    const editorCloseBtn = document.getElementById('editor-close-btn');
+    const editorCancelBtn = document.getElementById('editor-cancel-btn');
+    const editorSaveBtn = document.getElementById('editor-save-btn');
+
+    const inputRecipient = document.getElementById('input-recipient');
+    const inputMessage = document.getElementById('input-message');
+    const inputSender = document.getElementById('input-sender');
+
+    const displayRecipient = document.getElementById('display-recipient');
+    const displayMessage = document.getElementById('display-message');
+    const displaySender = document.getElementById('display-sender');
+
+    function openEditor() {
+      editorBackdrop.classList.remove('hidden');
+      editorBackdrop.classList.add('flex');
+    }
+
+    function closeEditor() {
+      editorBackdrop.classList.add('hidden');
+      editorBackdrop.classList.remove('flex');
+    }
+
+    editOpenBtn.addEventListener('click', openEditor);
+    editorCloseBtn.addEventListener('click', closeEditor);
+    editorCancelBtn.addEventListener('click', closeEditor);
+
+    editorSaveBtn.addEventListener('click', () => {
+      const recVal = inputRecipient.value.trim();
+      const msgVal = inputMessage.value.trim();
+      const sndVal = inputSender.value.trim();
+
+      if (recVal) displayRecipient.textContent = recVal;
+      if (sndVal) displaySender.textContent = sndVal;
+      if (msgVal) {
+        // Safely convert paragraphs without raw HTML injection
+        displayMessage.innerHTML = '';
+        const paragraphs = msgVal.split(/\n+/).filter((line) => line.trim().length > 0);
+        paragraphs.forEach((line, idx) => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          if (idx === paragraphs.length - 1) {
+            p.className = 'font-semibold text-rose-900 italic';
+          }
+          displayMessage.appendChild(p);
+        });
+      }
+
+      closeEditor();
+      // Open the envelope automatically so the user sees their updated letter
+      openEnvelopeAndLetter();
+    });
+  </script>
+</body>
+</html>
